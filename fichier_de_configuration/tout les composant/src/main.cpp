@@ -22,7 +22,7 @@ void setup() {
   xTaskCreate(
     TaskcollectDHT,
     "collect DHT Task",
-    1000,   
+    4096,   
     NULL,
     1,
     NULL
@@ -38,8 +38,18 @@ void setup() {
     NULL
   );
 
+  xTaskCreate(
+    TaskWifi,
+    "WiFi Task",
+    4096,   
+    NULL,
+    1,
+    NULL
+  );
+
 }
 
 void loop() {
-//   vTaskDelay(pdMS_TO_TICKS(10000));
+  // Laisser le watchdog se réinitialiser
+  vTaskDelay(pdMS_TO_TICKS(1000));
 }

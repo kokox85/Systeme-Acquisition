@@ -18,5 +18,6 @@ extern Data data;
 void TaskcollectDHT(void *pvParameters);
 void TaskcollectCO2(void *pvParameters);
 void TaskDisplayData(void *pvParameters);
+void TaskWifi(void *pvParameters);
 
 #endif // GLOBALS_H

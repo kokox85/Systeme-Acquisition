@@ -1,6 +1,7 @@
-# Guide d'Installation et de Déploiement - Système ESP32
 
-Ce document technique détaille la procédure complète pour configurer l'environnement de développement, assembler le matériel et déployer le firmware sur le microcontrôleur ESP32.
+# Guide d'Installation et de Déploiement - Système ESP32 (Eduroam/NTP)
+
+Ce document technique détaille la procédure complète pour configurer l'environnement de développement, assembler le matériel (capteurs et antenne) et déployer le firmware sur le microcontrôleur ESP32 connecté au réseau universitaire Eduroam.
 
 ---
 
@@ -12,19 +13,23 @@ Ce document technique détaille la procédure complète pour configurer l'enviro
     - [Écran OLED (Affichage)](#41-écran-oled-i2c)
     - [Capteur DHT22 (Température/Humidité)](#42-capteur-dht22)
     - [Capteur SGP30 (Qualité de l'Air)](#43-capteur-sgp30)
-5. [Compilation et Téléversement](#5-compilation-et-téléversement)
-6. [Dépannage (FAQ)](#6-dépannage)
+5. [Connectivité Wi-Fi (Eduroam)](#5-connectivité-wi-fi-eduroam)
+    - [Installation Antenne](#51-installation-de-lantenne-externe)
+    - [Configuration Code](#52-configuration-des-identifiants-et-ntp)
+6. [Compilation et Téléversement](#6-compilation-et-téléversement)
+7. [Dépannage (FAQ)](#7-dépannage)
 
 ---
 
 ## 1. Prérequis Matériels
 
 Avant de commencer, assurez-vous de disposer des éléments suivants :
-* **Microcontrôleur :** ESP32 
+* **Microcontrôleur :** ESP32 (Modèle avec connecteur u.FL pour antenne recommandé).
+* **Antenne Wi-Fi :** Antenne externe avec connecteur IPEX/u.FL.
 * **Câble :** USB-C ou Micro-USB (doit supporter le transfert de données).
-* **Capteurs :** DHT22, SGP30.
+* **Capteurs :** DHT22 (Température/Humidité), SGP30 (Qualité d'air).
 * **Affichage :** Écran OLED SSD1306 (I2C).
-* **Divers :** Breadboard, câbles Dupont, Résistances (si capteurs nus).
+* **Divers :** Breadboard, câbles Dupont, Résistances (10kΩ requise si DHT22 nu).
 
 ---
 
@@ -57,7 +62,7 @@ L'environnement de gestion IoT intégré à VS Code.
 1.  Récupérez le dossier du projet (décompressez le `.zip` si nécessaire).
 2.  Dans VS Code, allez dans le menu **File** > **Open Folder...**
 3.  Sélectionnez le dossier contenant le fichier `platformio.ini`.
-4.  Laissez PlatformIO télécharger les bibliothèques automatiquement.
+4.  Laissez PlatformIO télécharger les bibliothèques (`WiFi`, `esp_wpa2`, `Adafruit SSD1306`, etc.) automatiquement.
 
 ---
 
@@ -104,30 +109,81 @@ Analyse de la qualité de l'air (CO2 et COV). Ce capteur partage le bus I2C avec
 | **SDA** | GPIO 8 | Données (Commun avec OLED) |
 | **SCL** | GPIO 9 | Horloge (Commun avec OLED) |
 
-> **Configuration Bus I2C :** Le SGP30 et l'OLED sont branchés **en parallèle** sur les broches 8 et 9.
+> **Configuration Bus I2C :** Le SGP30 et l'OLED sont branchés **en parallèle** sur les mêmes broches (8 et 9).
 
 ![Schéma de branchement SGP30](./images/sgp30.png)
 
 ---
 
-## 5. Compilation et Téléversement
+## 5. Connectivité Wi-Fi (Eduroam)
+
+Ce projet est configuré pour se connecter au réseau sécurisé **Eduroam** (WPA2 Enterprise) et synchroniser l'heure via NTP.
+
+### 5.1 Installation de l'Antenne Externe
+Pour assurer une connexion stable, l'antenne externe est indispensable.
+
+1.  Repérez le petit connecteur rond doré (**u.FL/IPEX**) sur la carte ESP32.
+2.  Alignez la tête du câble de l'antenne bien à plat au-dessus du connecteur.
+3.  Pressez fermement à la verticale jusqu'à entendre un "clic". Le connecteur doit pouvoir pivoter mais ne pas se détacher.
+
+![Installation antenne u.FL](./images/antenne.png)
+
+> **ATTENTION :** Ne mettez jamais l'ESP32 sous tension avec le code Wi-Fi activé si l'antenne n'est pas branchée. Cela risque d'endommager le circuit radio de la puce.
+
+### 5.2 Configuration des Identifiants et NTP
+Vous devez renseigner vos identifiants universitaires dans le code.
+
+1.  Ouvrez le fichier principal du projet (ex: `src/main.cpp`).
+2.  Mettez à jour les variables suivantes avec vos informations :
+
+```cpp
+// --- Configuration WiFi eduroam ---
+const char* ssid = "eduroam";
+const char* username = "votre_login";   // Ex: splault
+const char* password = "votre_mdp";     // Ex: Ficelle.#36180.#
+
+// --- Configuration NTP (Heure) ---
+const char* ntpServer = "pool.ntp.org";
+// Fuseau horaire en secondes (3600 = GMT+1 pour la France en hiver)
+const long gmtOffset_sec = 3600;
+// Décalage heure d'été (mettre 3600 en été, 0 en hiver)
+const int daylightOffset_sec = 0;
+````
+
+3.  Sauvegardez le fichier (`Ctrl+S`).
+
+-----
+
+## 6\. Compilation et Téléversement
 
 Les contrôles se situent dans la barre d'état bleue en bas de la fenêtre VS Code :
 
 1.  Branchez l'ESP32 en USB.
 2.  Cliquez sur **Build** (✓) pour vérifier le code.
 3.  Cliquez sur **Upload** (→) pour envoyer le programme.
-4.  Cliquez sur **Serial Monitor** (🔌) pour voir les mesures en direct.
+4.  Cliquez sur **Serial Monitor** (🔌) pour voir les mesures et les logs de connexion en direct.
 
-**Indicateur de succès :** Le terminal affichera `[SUCCESS]` en vert à la fin du processus.
+**Séquence de démarrage attendue dans le terminal :**
 
----
+````bash
+--- Connexion WiFi eduroam ---
+SSID: eduroam
+...
+WiFi connecte!
+IP: 192.168.x.x
+--- Synchronisation NTP ---
+Recuperation de l'heure...
+Heure NTP: JJ/MM/AAAA HH:MM:SS
+````
+-----
 
-## 6. Dépannage
+## 7\. Dépannage
 
 | Problème | Solution probable |
 | :--- | :--- |
-| **"Upload Failed" / Port introuvable** | Vérifiez le câble USB (testez-en un autre). Réinstallez le driver CP210x. Vérifiez que le port COM n'est pas utilisé par un autre logiciel. |
-| **Écran noir / Pas d'affichage** | Vérifiez les branchements SDA/SCL. Assurez-vous d'avoir défini la bonne adresse I2C (souvent 0x3C) dans le code. |
-| **SGP30 non détecté** | Vérifiez que SDA et SCL sont bien partagés avec l'écran. Le SGP30 est très sensible aux mauvais contacts sur la breadboard. |
-| **Valeurs DHT à "NaN"** | Le capteur est mal branché ou défectueux. Vérifiez la résistance de pull-up (si DHT nu). |
+| **Bloqué sur "Connexion en cours..."** | 1. Vérifiez vos identifiants (Attention aux majuscules).<br>2. Vérifiez que l'antenne est bien clipsée.<br>3. Vérifiez que le SSID est bien "eduroam". |
+| **Erreur "NTP" / Heure non reçue** | Le Wi-Fi est connecté mais l'accès internet est bloqué par le pare-feu de l'université pour cet appareil. |
+| **Upload Failed / Port introuvable** | Fermez le moniteur série (poubelle du terminal) avant de téléverser. Vérifiez le câble USB. Réinstallez le driver CP210x. |
+| **Écran noir / SGP30 invisible** | Vérifiez les branchements SDA/SCL sur les pins 8 et 9. Vérifiez que VCC est bien sur 3V3. |
+| **Valeurs DHT à "NaN"** | Capteur mal branché. Vérifiez la résistance de pull-up de 10kΩ entre le Pin 1 et 2. |
+

@@ -126,8 +126,6 @@ Pour assurer une connexion stable, l'antenne externe est indispensable.
 2.  Alignez la tête du câble de l'antenne bien à plat au-dessus du connecteur.
 3.  Pressez fermement à la verticale jusqu'à entendre un "clic". Le connecteur doit pouvoir pivoter mais ne pas se détacher.
 
-![Installation antenne u.FL](./images/antenne.png)
-
 > **ATTENTION :** Ne mettez jamais l'ESP32 sous tension avec le code Wi-Fi activé si l'antenne n'est pas branchée. Cela risque d'endommager le circuit radio de la puce.
 
 ### 5.2 Configuration des Identifiants et NTP

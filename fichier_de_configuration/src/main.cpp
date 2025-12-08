@@ -14,7 +14,7 @@ void setup() {
     "collect CO2 Task",
     4096,   
     NULL,
-    1,
+    2,
     NULL
   );
 
@@ -24,7 +24,7 @@ void setup() {
     "collect DHT Task",
     4096,   
     NULL,
-    1,
+    3,
     NULL
   );
 
@@ -34,7 +34,7 @@ void setup() {
     "Display Data Task",
     4096,   
     NULL,
-    2,
+    1,
     NULL
   );
 

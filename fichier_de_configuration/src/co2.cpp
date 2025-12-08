@@ -7,6 +7,28 @@
 #define SDA_PIN 8
 #define SCL_PIN 9
 
+//donner l'humidite absolue au SGP30 pour ameliorer la precision
+void setSGP30Humidity()
+{
+    // Verifier que les donnees DHT sont valides
+    if (isnan(data.temperature) || isnan(data.humidity) || data.humidity <= 0) {
+        return; // Pas de compensation si donnees invalides
+    }
+    
+    // Calculer l'humidite absolue (g/m³) a partir de T° et HR
+    // Formule: AH = 216.7 × ((HR/100) × 6.112 × e^((17.62×T)/(243.12+T))) / (273.15+T)
+    float absoluteHumidity = 216.7f * ((data.humidity / 100.0f) * 6.112f * 
+                             exp((17.62f * data.temperature) / (243.12f + data.temperature)) / 
+                             (273.15f + data.temperature));
+    
+    // Convertir en format SGP30 (8.8 fixed point: valeur × 256)
+    uint32_t ah_scaled = (uint32_t)(absoluteHumidity * 256.0f);
+    
+    // Appliquer la compensation
+    sgp_set_absolute_humidity(ah_scaled);
+}
+
+
 // Fonction pour colleter les données CO2
 void collectCO2()
 {
@@ -62,10 +84,14 @@ void TaskcollectCO2(void *pvParameters)
     Serial.println("Verifiez les branchements du SGP30");
   }
 
+  // Attendre que le DHT ait des donnees valides (priorite 3 > priorite 2)
+  Serial.println("Attente des donnees DHT...");
+  vTaskDelay(pdMS_TO_TICKS(3000));
 
     //boocle de collecte
     for(;;) 
     {
+        setSGP30Humidity();
         collectCO2();
         vTaskDelay(pdMS_TO_TICKS(1000));
     }

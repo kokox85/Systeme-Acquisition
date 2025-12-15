@@ -8,48 +8,65 @@ Data data;
 void setup() {
   Serial.begin(115200);
 
-  // Creation de la task collectCO2
-  xTaskCreate(
-    TaskcollectCO2,
-    "collect CO2 Task",
-    4096,   
-    NULL,
-    2,
-    NULL
-  );
+  // // Creation de la task collectCO2
+  // xTaskCreate(
+  //   TaskcollectCO2,
+  //   "collect CO2 Task",
+  //   4096,   
+  //   NULL,
+  //   2,
+  //   NULL
+  // );
 
-  // Creation de la task collectDHT
-  xTaskCreate(
-    TaskcollectDHT,
-    "collect DHT Task",
-    4096,   
-    NULL,
-    3,
-    NULL
-  );
+  // // Creation de la task collectDHT
+  // xTaskCreate(
+  //   TaskcollectDHT,
+  //   "collect DHT Task",
+  //   4096,   
+  //   NULL,
+  //   3,
+  //   NULL
+  // );
 
-  // Creation de la task DisplayData
-  xTaskCreate(
-    TaskDisplayData,
-    "Display Data Task",
-    4096,   
-    NULL,
-    1,
-    NULL
-  );
+  // // Creation de la task DisplayData
+  // xTaskCreate(
+  //   TaskDisplayData,
+  //   "Display Data Task",
+  //   4096,   
+  //   NULL,
+  //   1,
+  //   NULL
+  // );
+  
+  
 
-  xTaskCreate(
-    TaskWifi,
-    "WiFi Task",
+  //Creation de la task PointAcces
+  xTaskCreate(  
+    TaskPointAcces,
+    "Point Acces Task",
     4096,   
     NULL,
-    1,
+    4,
     NULL
   );
+  
+
+  
 
 }
 
 void loop() {
-  // Laisser le watchdog se réinitialiser
+  if(data.SSID != "" and data.username != "" and data.password != "" and data.wifitask == false) 
+  {
+    //Creation de la task Wifi
+    xTaskCreate(
+      TaskWifi,
+      "WiFi Task",
+      4096,   
+      NULL,
+      1,
+      NULL
+    );
+  } 
   vTaskDelay(pdMS_TO_TICKS(1000));
 }

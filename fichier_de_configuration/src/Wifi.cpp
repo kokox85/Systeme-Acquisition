@@ -20,6 +20,8 @@ const int daylightOffset_sec = 0;      // Pas d'heure d'été
 void TaskWifi(void *pvParameters) {
   Serial.println("\n--- Connexion WiFi eduroam ---");
   
+  data.wifitask = true;
+  
   // Réinitialiser WiFi complètement
   WiFi.disconnect(true);
   delay(100);

@@ -10,6 +10,10 @@ struct Data {
     float co2 = 0.0;
     String time = "00:00:00";
     String date = "01/01/2000";
+    String SSID = "";
+    String username = "";
+    String password = "";
+    bool wifitask = false;
 };
 
 extern Data data;
@@ -19,5 +23,6 @@ void TaskcollectDHT(void *pvParameters);
 void TaskcollectCO2(void *pvParameters);
 void TaskDisplayData(void *pvParameters);
 void TaskWifi(void *pvParameters);
+void TaskPointAcces(void *pvParameters);
 
 #endif // GLOBALS_H

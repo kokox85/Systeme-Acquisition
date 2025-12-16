@@ -6,6 +6,7 @@
     <title>Configuration du Système d'Acquisition</title>
 </head>
 <body>
+    
     <h1>Configuration du Système d'Acquisition</h1>
     <form action="/save" method="post">
         <label for="ssid">SSID du Réseau WiFi:</label><br>
@@ -21,5 +22,43 @@
 
         <input type="submit" value="Enregistrer la Configuration">
     </form>
+    
+    <h1>Moniteur en Direct</h1>
+
+    <div class="box">
+        <p>Adresse IP : <span id="ip_span">Chargement...</span></p>
+        <p>Temps actif : <span id="time_span">0 s</span></p>
+        <p>CO2 : <span id="co2_span">Chargement...</span></p>
+        <p>Température : <span id="temperature_span">Chargement...</span></p>
+        <p>Humidité : <span id="humidity_span">Chargement...</span></p>
+    </div>
+
+    <script>
+        // Cette fonction tourne en boucle toutes les 1000ms (1 seconde)
+        setInterval(function() {
+            getData();
+        }, 1000);
+
+        function getData() {
+            // 1. Le navigateur demande la page /data à l'ESP32
+            var xhttp = new XMLHttpRequest();
+            xhttp.onreadystatechange = function() {
+                if (this.readyState == 4 && this.status == 200) {
+                    // 2. On reçoit le texte JSON '{ "ip": "...", "uptime": "..." }'
+                    // 3. On le transforme en objet utilisable
+                    var myObj = JSON.parse(this.responseText);
+                    
+                    // 4. On met à jour les trous dans le HTML grâce aux ID
+                    document.getElementById("ip_span").innerHTML = myObj.ip;
+                    document.getElementById("time_span").innerHTML = myObj.uptime;
+                    document.getElementById("co2_span").innerHTML = myObj.co2;
+                    document.getElementById("temperature_span").innerHTML = myObj.temperature;
+                    document.getElementById("humidity_span").innerHTML = myObj.humidity;
+                }
+            };
+            xhttp.open("GET", "/data", true);
+            xhttp.send();
+        }
+    </script>
 </body>
 </html>

@@ -14,6 +14,9 @@ struct Data {
     String username = "";
     String password = "";
     bool wifitask = false;
+    bool displaytask = false;
+    bool co2task = false;
+    bool dhttask = false;
 };
 
 extern Data data;

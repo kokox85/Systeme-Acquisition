@@ -17,7 +17,8 @@ Ce document technique détaille la procédure complète pour configurer l'enviro
     - [Installation Antenne](#51-installation-de-lantenne-externe)
     - [Configuration Code](#52-configuration-des-identifiants-et-ntp)
 6. [Compilation et Téléversement](#6-compilation-et-téléversement)
-7. [Dépannage (FAQ)](#7-dépannage)
+7. [Interface Web & Point d'Accès](#7-interface-web--point-daccès)
+8. [Dépannage (FAQ)](#8-dépannage)
 
 ---
 
@@ -146,24 +147,25 @@ const char* ntpServer = "pool.ntp.org";
 const long gmtOffset_sec = 3600;
 // Décalage heure d'été (mettre 3600 en été, 0 en hiver)
 const int daylightOffset_sec = 0;
-````
 
-3.  Sauvegardez le fichier (`Ctrl+S`).
+```
 
------
+3. Sauvegardez le fichier (`Ctrl+S`).
 
-## 6\. Compilation et Téléversement
+---
+
+## 6. Compilation et Téléversement
 
 Les contrôles se situent dans la barre d'état bleue en bas de la fenêtre VS Code :
 
-1.  Branchez l'ESP32 en USB.
-2.  Cliquez sur **Build** (✓) pour vérifier le code.
-3.  Cliquez sur **Upload** (→) pour envoyer le programme.
-4.  Cliquez sur **Serial Monitor** (🔌) pour voir les mesures et les logs de connexion en direct.
+1. Branchez l'ESP32 en USB.
+2. Cliquez sur **Build** (✓) pour vérifier le code.
+3. Cliquez sur **Upload** (→) pour envoyer le programme.
+4. Cliquez sur **Serial Monitor** (🔌) pour voir les mesures et les logs de connexion en direct.
 
 **Séquence de démarrage attendue dans le terminal :**
 
-````bash
+```bash
 --- Connexion WiFi eduroam ---
 SSID: eduroam
 ...
@@ -172,16 +174,40 @@ IP: 192.168.x.x
 --- Synchronisation NTP ---
 Recuperation de l'heure...
 Heure NTP: JJ/MM/AAAA HH:MM:SS
-````
------
 
-## 7\. Dépannage
+```
+
+---
+
+## 7. Interface Web & Point d'Accès
+
+Une fois l'ESP32 démarré, en plus de sa connexion à Eduroam, il génère son propre réseau Wi-Fi (Mode Point d'Accès / AP) pour permettre la visualisation des données ou la configuration locale.
+
+### Étape A : Connexion au réseau de l'ESP32
+
+1. Depuis un ordinateur ou un smartphone, ouvrez la liste des réseaux Wi-Fi disponibles.
+2. Connectez-vous au réseau nommé **"NOM_ESP"** (ex: ESP_015).
+3. Entrez le mot de passe suivent **"123456789"**.
+
+### Étape B : Accès au Tableau de Bord
+
+1. Ouvrez un navigateur web (Chrome, Firefox, Safari).
+2. Dans la barre d'adresse, tapez l'adresse IP standard de l'ESP32 :
+**`http://192.168.4.1`**
+3. Vous accéderez à l'interface web affichant les données en temps réel (Température, CO2, etc.) et les options de configuration.
+
+
+---
+
+## 8. Dépannage
 
 | Problème | Solution probable |
 | :--- | :--- |
+| **Impossible d'accéder à 192.168.4.1** | 1. Vérifiez que votre PC/Phone est bien connecté au Wi-Fi émis par l'ESP32 et pas à votre box internet.<br>2. Désactivez vos données mobiles (4G/5G) sur smartphone. |
 | **Bloqué sur "Connexion en cours..."** | 1. Vérifiez vos identifiants (Attention aux majuscules).<br>2. Vérifiez que l'antenne est bien clipsée.<br>3. Vérifiez que le SSID est bien "eduroam". |
 | **Erreur "NTP" / Heure non reçue** | Le Wi-Fi est connecté mais l'accès internet est bloqué par le pare-feu de l'université pour cet appareil. |
 | **Upload Failed / Port introuvable** | Fermez le moniteur série (poubelle du terminal) avant de téléverser. Vérifiez le câble USB. Réinstallez le driver CP210x. |
 | **Écran noir / SGP30 invisible** | Vérifiez les branchements SDA/SCL sur les pins 8 et 9. Vérifiez que VCC est bien sur 3V3. |
 | **Valeurs DHT à "NaN"** | Capteur mal branché. Vérifiez la résistance de pull-up de 10kΩ entre le Pin 1 et 2. |
+
 

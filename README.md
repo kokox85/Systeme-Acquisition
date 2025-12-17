@@ -15,7 +15,6 @@ Ce document technique détaille la procédure complète pour configurer l'enviro
     - [Capteur SGP30 (Qualité de l'Air)](#43-capteur-sgp30)
 5. [Connectivité Wi-Fi (Eduroam)](#5-connectivité-wi-fi-eduroam)
     - [Installation Antenne](#51-installation-de-lantenne-externe)
-    - [Configuration Code](#52-configuration-des-identifiants-et-ntp)
 6. [Compilation et Téléversement](#6-compilation-et-téléversement)
 7. [Interface Web & Point d'Accès](#7-interface-web--point-daccès)
 8. [Dépannage (FAQ)](#8-dépannage)
@@ -129,30 +128,6 @@ Pour assurer une connexion stable, l'antenne externe est indispensable.
 
 > **ATTENTION :** Ne mettez jamais l'ESP32 sous tension avec le code Wi-Fi activé si l'antenne n'est pas branchée. Cela risque d'endommager le circuit radio de la puce.
 
-### 5.2 Configuration des Identifiants et NTP
-Vous devez renseigner vos identifiants universitaires dans le code.
-
-1.  Ouvrez le fichier principal du projet (ex: `src/main.cpp`).
-2.  Mettez à jour les variables suivantes avec vos informations :
-
-```cpp
-// --- Configuration WiFi eduroam ---
-const char* ssid = "eduroam";
-const char* username = "votre_login";   // Ex: splault
-const char* password = "votre_mdp";     // Ex: Ficelle.#36180.#
-
-// --- Configuration NTP (Heure) ---
-const char* ntpServer = "pool.ntp.org";
-// Fuseau horaire en secondes (3600 = GMT+1 pour la France en hiver)
-const long gmtOffset_sec = 3600;
-// Décalage heure d'été (mettre 3600 en été, 0 en hiver)
-const int daylightOffset_sec = 0;
-
-```
-
-3. Sauvegardez le fichier (`Ctrl+S`).
-
----
 
 ## 6. Compilation et Téléversement
 

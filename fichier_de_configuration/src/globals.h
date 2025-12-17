@@ -17,6 +17,7 @@ struct Data {
     bool displaytask = false;
     bool co2task = false;
     bool dhttask = false;
+    bool envoie = false;
 };
 
 extern Data data;

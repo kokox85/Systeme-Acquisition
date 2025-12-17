@@ -72,34 +72,7 @@ void loop()
           NULL);
       vTaskDelay(pdMS_TO_TICKS(5000));
     }
-    printf(String(data.temperature).c_str());
-    printf("°C\n");
-    printf(String(data.humidity).c_str());
-    printf("%\n");
-    printf(String(data.co2).c_str());
-    printf("ppm\n");
   }
 
-  
-
-  // Serial.println("Scan en cours...");
-  // int n = WiFi.scanNetworks();
-
-  // if (n == 0) {
-  //   Serial.println("Aucun réseau trouvé.");
-  // } else {
-  //   Serial.print(n);
-  //   Serial.println(" réseaux trouvés :");
-  //   for (int i = 0; i < n; ++i) {
-  //     // Affiche le nom (SSID) et la puissance (RSSI)
-  //     Serial.print(i + 1);
-  //     Serial.print(": ");
-  //     Serial.print(WiFi.SSID(i));
-  //     Serial.print(" (");
-  //     Serial.print(WiFi.RSSI(i));
-  //     Serial.println(")");
-  //     delay(10);
-  //   }
-  // }
   vTaskDelay(pdMS_TO_TICKS(1000));
 }

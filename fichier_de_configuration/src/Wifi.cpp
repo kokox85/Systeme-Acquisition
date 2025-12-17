@@ -5,11 +5,6 @@
 #include <WiFi.h>
 #include "esp_wpa2.h"
 
-// // WiFi eduroam
-// const char* ssid = "eduroam";
-// const char* username = "splault";
-// const char* password = "Ficelle.#36180.#";
-
 // Configuration NTP
 const char *ntpServer = "pool.ntp.org";
 const long gmtOffset_sec = 3600;  // GMT+1 (France)

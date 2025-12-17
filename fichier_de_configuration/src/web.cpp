@@ -4,7 +4,7 @@
 #include <WebServer.h>
 #include <LittleFS.h>
 
-// port d'ecoute du serveur web
+//port d'ecoute du serveur web
 WebServer server(80);
 
 // fonction pour configurer le point d'accès WiFi
@@ -63,25 +63,6 @@ void siteWeb()
   while (file.available())
   {
     String ligne = file.readStringUntil('\n');
-
-    // Remplacement IP
-    ligne.replace("%IP_ADDR%", WiFi.localIP().toString());
-
-    // Replacement status wifi
-    if (WiFi.status() == WL_CONNECTED)
-    {
-      ligne.replace("%WIFI_STATUS%", "<b style='color:green'>Connecté (Eduroam)</b>");
-      ligne.replace("%heure%", "<p>Heure actuelle : <strong>" + data.date + " " + data.time + "</strong></p>");
-    }
-    else if (WiFi.status() == WL_IDLE_STATUS && WiFi.getMode() == WIFI_AP_STA)
-    {
-      ligne.replace("%WIFI_STATUS%", "<b style='color:orange'>Connexion en cours...</b>");
-    }
-    else
-    {
-      ligne.replace("%WIFI_STATUS%", "<b style='color:red'>Non connecté</b>");
-    }
-
     server.sendContent(ligne);
   }
 
@@ -90,11 +71,13 @@ void siteWeb()
 
 void envoyerDonneesEnDirect()
 {
-  // 1. On récupère les infos
+  //On récupère les infos
   String ip = WiFi.localIP().toString();
   long temps = millis() / 1000;
 
   String json = "{";
+  json += "\"connectionName\":\"" + WiFi.SSID() + "\",";
+  json += "\"setup\":\"true\",";
   json += "\"ip\":\"" + ip + "\",";
   json += "\"uptime\":\"" + String(temps) + " s\",";
   json += "\"co2\":\"" + String(data.co2, 0) + " ppm\",";
@@ -102,7 +85,7 @@ void envoyerDonneesEnDirect()
   json += "\"humidity\":\"" + String(data.humidity, 0) + " %\"";
   json += "}";
 
-  // 3. On envoie
+  //On envoie
   server.send(200, "application/json", json);
 }
 
@@ -112,6 +95,8 @@ void serveur()
   server.on("/", siteWeb);
   server.on("/save", HTTP_POST, receptionDonnees);
   server.on("/data", HTTP_GET, envoyerDonneesEnDirect);
+  server.on("/trigger_envoi", HTTP_GET, []()
+            { data.envoie = true; });
   server.onNotFound([]()
                     { server.send(404, "text/plain", "Erreur 404"); });
 
@@ -122,7 +107,6 @@ void serveur()
 // task de gestion du point d'accès WiFi
 void TaskPointAcces(void *pvParameters)
 {
-  // WiFi.mode(WIFI_AP_STA);
   LittleFS.begin(true);
 
   setupPointAcces();

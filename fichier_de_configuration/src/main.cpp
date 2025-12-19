@@ -72,6 +72,20 @@ void loop()
           NULL);
       vTaskDelay(pdMS_TO_TICKS(5000));
     }
+
+    if (data.sendtask == false)
+    {
+      // Creation de la task SendData
+      xTaskCreate(
+          TaskSendData,
+          "Send Data Task",
+          8192,
+          NULL,
+          1,
+          NULL);
+      data.sendtask = true;
+      vTaskDelay(pdMS_TO_TICKS(5000));
+    }
   }
 
   vTaskDelay(pdMS_TO_TICKS(1000));

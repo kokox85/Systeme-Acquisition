@@ -18,8 +18,6 @@
         <label for="password">Mot de Passe du Réseau WiFi:</label><br>
         <input type="password" id="password" name="password_input" required><br><br>
 
-        
-
         <input type="submit" value="Enregistrer la Configuration" style="border: none; padding: 0.5rem;">
     </form>
     
@@ -43,11 +41,17 @@
             getData();
         }, 1000);
 
-
-        // Cette fonction change la couleur du bouton en vert
+        // Cette fonction change la couleur du bouton en vert et déclenche l'envoi API
         function setGOOD() {
-            document.getElementById("test_good").style.backgroundColor = "gray";
-            document.getElementById("test_good").innerHTML = "Envoie Validé !";                
+            var xhttp = new XMLHttpRequest();
+            xhttp.onreadystatechange = function() {
+                if (this.readyState == 4 && this.status == 200) {
+                    document.getElementById("test_good").style.backgroundColor = "gray";
+                    document.getElementById("test_good").innerHTML = "Envoie Validé !";
+                    document.getElementById("test_good").disabled = true;
+                    alert("Envoi des données activé ! L'ESP va maintenant envoyer les données toutes les 6 minutes.");
+                }
+            };
             xhttp.open("GET", "/trigger_envoi", true);
             xhttp.send();
         };

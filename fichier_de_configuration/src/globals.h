@@ -9,15 +9,23 @@ struct Data {
     float humidity = 0.0;
     float co2 = 0.0;
     String time = "00:00:00";
-    String date = "01/01/2000";
+    String date = "2000-01-01";
     String SSID = "";
     String username = "";
     String password = "";
+    String salle = "Secretariat";   
+    String nomsa = "ESP-015";
+    bool sendtask = false;
     bool wifitask = false;
     bool displaytask = false;
     bool co2task = false;
     bool dhttask = false;
     bool envoie = false;
+
+    String serverUrl = "https://sae34.k8s.iut-larochelle.fr/api/captures"; 
+    String apiDbname = "sae34bdl2eq1";    
+    String apiUsername = "l2eq1";           
+    String apiUserpass = "Bemvat-taxxoj-1jyrbi";  
 };
 
 extern Data data;
@@ -28,5 +36,6 @@ void TaskcollectCO2(void *pvParameters);
 void TaskDisplayData(void *pvParameters);
 void TaskWifi(void *pvParameters);
 void TaskPointAcces(void *pvParameters);
+void TaskSendData(void *pvParameters); 
 
 #endif // GLOBALS_H

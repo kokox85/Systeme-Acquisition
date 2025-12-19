@@ -25,19 +25,19 @@ void setupPointAcces()
 // fonction pour recevoir les données du formulaire
 void receptionDonnees()
 {
-
   if (server.hasArg("ssid_input") && server.hasArg("password_input"))
   {
     data.SSID = server.arg("ssid_input");
     data.username = server.arg("username_input");
     data.password = server.arg("password_input");
+    
     Serial.println("Données reçues !");
     Serial.print("SSID : ");
     Serial.println(data.SSID);
-    Serial.print("PASS : ");
-    Serial.println(data.password);
 
-    String pageReponse = "<h1>Bien recu !</h1><p>SSID: " + data.SSID + "</p><a href='/'>Retour</a>";
+    String pageReponse = "<h1>Configuration enregistrée !</h1>";
+    pageReponse += "<p>SSID: " + data.SSID + "</p>";
+    pageReponse += "<p><a href='/'>Retour au moniteur</a></p>";
     server.send(200, "text/html", pageReponse);
   }
   else
@@ -57,14 +57,8 @@ void siteWeb()
     return;
   }
 
-  server.setContentLength(CONTENT_LENGTH_UNKNOWN);
-  server.send(200, "text/html", "");
 
-  while (file.available())
-  {
-    String ligne = file.readStringUntil('\n');
-    server.sendContent(ligne);
-  }
+  server.streamFile(file, "text/html");
 
   file.close();
 }
@@ -95,10 +89,17 @@ void serveur()
   server.on("/", siteWeb);
   server.on("/save", HTTP_POST, receptionDonnees);
   server.on("/data", HTTP_GET, envoyerDonneesEnDirect);
-  server.on("/trigger_envoi", HTTP_GET, []()
-            { data.envoie = true; });
-  server.onNotFound([]()
-                    { server.send(404, "text/plain", "Erreur 404"); });
+  
+  // ⚠️ Route qui active l'envoi des données à l'API
+  server.on("/trigger_envoi", HTTP_GET, []() {
+    data.envoie = true;  // Active le flag
+    Serial.println("Envoi des données vers l'API activé par le technicien !");
+    server.send(200, "text/plain", "OK");
+  });
+  
+  server.onNotFound([]() {
+    server.send(404, "text/plain", "Erreur 404");
+  });
 
   server.begin();
   Serial.println("Serveur HTTP démarré !");

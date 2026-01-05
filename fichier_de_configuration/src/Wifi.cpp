@@ -62,7 +62,7 @@ void TaskWifi(void *pvParameters)
       char timeBuffer[9];
       char dateBuffer[11];
       strftime(timeBuffer, sizeof(timeBuffer), "%H:%M:%S", &timeinfo);
-      strftime(dateBuffer, sizeof(dateBuffer), "%d/%m/%Y", &timeinfo);
+      strftime(dateBuffer, sizeof(dateBuffer), "%Y-%m-%d", &timeinfo);
 
       // Mettre à jour la structure Data
       data.time = String(timeBuffer);
@@ -98,7 +98,7 @@ void TaskWifi(void *pvParameters)
       char timeBuffer[9];
       char dateBuffer[11];
       strftime(timeBuffer, sizeof(timeBuffer), "%H:%M:%S", &timeinfo);
-      strftime(dateBuffer, sizeof(dateBuffer), "%d/%m/%Y", &timeinfo);
+      strftime(dateBuffer, sizeof(dateBuffer), "%Y-%m-%d", &timeinfo);
 
       data.time = String(timeBuffer);
       data.date = String(dateBuffer);

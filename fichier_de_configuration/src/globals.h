@@ -6,10 +6,10 @@
 // Structure pour stocker les données des capteurs et l'heure
 struct Data {
     float temperature = 0.0;
-    float humidity = 0.0;
+    float humidity = 0;
     float co2 = 0.0;
     String time = "00:00:00";
-    String date = "2000-01-01";
+    String date = "01-01-2000";
     String SSID = "";
     String username = "";
     String password = "";

@@ -136,6 +136,12 @@ void TaskSendData(void *pvParameters)
         }
 
         Serial.println("Pause de 6 minutes...");
-        vTaskDelay(pdMS_TO_TICKS(360000)); // Pause de 6 minutes
+        
+        // Compteur dégressif de 360 secondes (6 minutes)
+        data.nextSendSeconds = 360;
+        for(int i = 360; i > 0; i--) {
+            data.nextSendSeconds = i;
+            vTaskDelay(pdMS_TO_TICKS(1000)); // 1 seconde
+        }
     }
 }

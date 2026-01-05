@@ -27,41 +27,56 @@ void displayData()
     return;
   }
 
-  // Ligne 0: Heure
+  // Répartition uniforme sur 64px : 64/5 = 12.8px d'écart
+  // Ligne 0: Heure (y=0)
   display.setFont(ArialMT_Plain_10);
-  display.drawString(0, 0, data.time + " " + data.date);
+  display.drawString(0, 0, data.time+ "  " + data.date);
 
-  // Ligne 1: Température
-  display.drawString(0, 15, "Temp:");
+  // Ligne 1: Température (y=13)
+  display.drawString(0, 13, "Temp:");
   if (!isnan(data.temperature))
   {
-    display.drawString(50, 15, String(data.temperature, 1) + " C");
+    display.drawString(50, 13, String(data.temperature, 1) + " C");
   }
   else
   {
-    display.drawString(50, 15, "---");
+    display.drawString(50, 13, "---");
   }
 
-  // Ligne 2: Humidité
-  display.drawString(0, 30, "Humid:");
+  // Ligne 2: Humidité (y=26)
+  display.drawString(0, 26, "Humid:");
   if (!isnan(data.humidity))
   {
-    display.drawString(50, 30, String(data.humidity, 0) + " %");
+    display.drawString(50, 26, String(data.humidity, 0) + " %");
   }
   else
   {
-    display.drawString(50, 30, "---");
+    display.drawString(50, 26, "---");
   }
 
-  // Ligne 3: CO2
-  display.drawString(0, 45, "CO2:");
+  // Ligne 3: CO2 (y=39)
+  display.drawString(0, 39, "CO2:");
   if (!isnan(data.co2))
   {
-    display.drawString(50, 45, String(data.co2, 0) + " ppm");
+    display.drawString(50, 39, String(data.co2, 0) + " ppm");
   }
   else
   {
-    display.drawString(50, 45, "---");
+    display.drawString(50, 39, "---");
+  }
+
+  // Ligne 4: Compteur prochain envoi (y=52)
+  display.drawString(0, 52, "Envoi:");
+  if (data.envoie)
+  {
+    int minutes = data.nextSendSeconds / 60;
+    int seconds = data.nextSendSeconds % 60;
+    String countdown = String(minutes) + "m" + String(seconds) + "s";
+    display.drawString(50, 52, countdown);
+  }
+  else
+  {
+    display.drawString(50, 52, "Pause");
   }
 
   display.display();

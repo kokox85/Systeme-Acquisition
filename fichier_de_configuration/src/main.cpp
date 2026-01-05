@@ -43,7 +43,7 @@ void loop()
   }
   if (data.wifitask == true)
   {
-    if (data.displaytask == false)
+    if (data.dhttask == false)
     {
       // Creation de la task collectDHT
       xTaskCreate(

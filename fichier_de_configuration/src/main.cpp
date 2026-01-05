@@ -8,6 +8,15 @@ void setup()
 {
   Serial.begin(115200);
 
+  // Creation de la task DisplayData dès le démarrage
+  xTaskCreate(
+      TaskDisplayData,
+      "Display Data Task",
+      4096,
+      NULL,
+      1,
+      NULL);
+
   // Creation de la task PointAcces
   xTaskCreate(
       TaskPointAcces,
@@ -60,18 +69,7 @@ void loop()
       vTaskDelay(pdMS_TO_TICKS(5000));
     }
 
-    if (data.displaytask == false)
-    {
-      // Creation de la task DisplayData
-      xTaskCreate(
-          TaskDisplayData,
-          "Display Data Task",
-          4096,
-          NULL,
-          1,
-          NULL);
-      vTaskDelay(pdMS_TO_TICKS(5000));
-    }
+    // Task DisplayData déjà créée au démarrage
 
     if (data.sendtask == false)
     {

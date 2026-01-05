@@ -15,6 +15,18 @@ void displayData()
 {
   display.clear();
 
+  // Si WiFi pas connecté, afficher message de connexion
+  if (!data.wifitask)
+  {
+    display.setFont(ArialMT_Plain_16);
+    display.drawString(0, 10, "Connectez-vous");
+    display.drawString(0, 30, "au reseau:");
+    display.setFont(ArialMT_Plain_10);
+    display.drawString(0, 50, "WiFi: ESP_015");
+    display.display();
+    return;
+  }
+
   // Ligne 0: Heure
   display.setFont(ArialMT_Plain_10);
   display.drawString(0, 0, data.time + " " + data.date);

@@ -88,10 +88,14 @@ void TaskWifi(void *pvParameters)
     Serial.println("WL_DISCONNECTED=6");
   }
 
+  static unsigned long lastReconnectAttempt = 0;
+  const unsigned long reconnectInterval = 360000;
+  static bool isReconnecting = false;
+
   // Boucle infinie
   for (;;)
   {
-    // Mettre à jour l'heure depuis l'horloge interne (PAS de requête NTP)
+    // Mise à jour de l'heure depuis l'horloge interne
     struct tm timeinfo;
     if (getLocalTime(&timeinfo))
     {
@@ -99,22 +103,48 @@ void TaskWifi(void *pvParameters)
       char dateBuffer[11];
       strftime(timeBuffer, sizeof(timeBuffer), "%H:%M:%S", &timeinfo);
       strftime(dateBuffer, sizeof(dateBuffer), "%Y-%m-%d", &timeinfo);
-
       data.time = String(timeBuffer);
       data.date = String(dateBuffer);
     }
 
-    // Vérifier l'état de connexion WiFi toutes les heures
-    static int counter = 0;
-    if (counter++ >= 3600)
+    // Gestion de la reconnexion
+    unsigned long now = millis();
+    
+    if (WiFi.status() == WL_CONNECTED)
     {
-      counter = 0;
-      if (WiFi.status() != WL_CONNECTED)
+      if (!data.connect)
       {
-        Serial.println("WiFi deconnecte, tentative de reconnexion...");
-        WiFi.disconnect();
-        vTaskDelay(pdMS_TO_TICKS(1000));
+        Serial.println("[WiFi] Reconnexion reussie !");
+        Serial.print("IP: ");
+        Serial.println(WiFi.localIP());
+        
+        configTime(gmtOffset_sec, daylightOffset_sec, ntpServer);
+        
+        data.connect = true;
+        data.wifitask = true;
+        isReconnecting = false;
+        lastReconnectAttempt = 0;
+      }
+    }
+    else
+    {
+      data.connect = false;
+      data.wifitask = false;
+      
+      // Tenter une reconnexion si : pas déjà en cours ET (1ère fois OU 6 min écoulées)
+      if (!isReconnecting && (lastReconnectAttempt == 0 || (now - lastReconnectAttempt >= reconnectInterval)))
+      {
+        Serial.println("[WiFi] Connexion perdue. Tentative de reconnexion...");
+        lastReconnectAttempt = now;
+        isReconnecting = true;
+      
         WiFi.begin(data.SSID);
+      }
+      
+      if (isReconnecting && (now - lastReconnectAttempt > 30000))
+      {
+        Serial.println("[WiFi] Timeout : La borne ne repond pas. Prochain essai dans 6 min.");
+        isReconnecting = false;
       }
     }
 

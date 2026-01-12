@@ -77,7 +77,7 @@ void TaskSendData(void *pvParameters)
             fileDAttente.push_back(nouvelleMesure);
         }
 
-        Serial.printf("📦 Données en attente dans le buffer : %d\n", fileDAttente.size());
+        Serial.printf(" Données en attente dans le buffer : %d\n", fileDAttente.size());
 
 
         // --- ÉTAPE 2 : TENTATIVE D'ENVOI DU BUFFER ---
@@ -117,11 +117,11 @@ void TaskSendData(void *pvParameters)
 
 
                 if(httpResponseCode > 0) {
-                    Serial.printf("✅ Succès (Code: %d). Donnée retirée du buffer.\n", httpResponseCode);
+                    Serial.printf(" Succès (Code: %d). Donnée retirée du buffer.\n", httpResponseCode);
                     // L'envoi a réussi, on supprime définitivement la donnée du buffer
                     fileDAttente.erase(fileDAttente.begin());
                 } else {
-                    Serial.printf("❌ Erreur d'envoi: %d. La donnée reste en mémoire.\n", httpResponseCode);
+                    Serial.printf(" Erreur d'envoi: %d. La donnée reste en mémoire.\n", httpResponseCode);
                     // Si ça échoue, on arrête d'essayer pour l'instant, on réessaiera au prochain cycle
                     break;
                 }
@@ -132,7 +132,7 @@ void TaskSendData(void *pvParameters)
         }
         else
         {
-            Serial.println("⚠️ WiFi déconnecté. Les données sont conservées en mémoire.");
+            Serial.println(" WiFi déconnecté. Les données sont conservées en mémoire.");
         }
 
         Serial.println("Pause de 6 minutes...");

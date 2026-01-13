@@ -21,7 +21,7 @@ struct Data {
     bool co2task = false;
     bool dhttask = false;
     bool envoie = false;
-    bool connect = false;
+    bool connect = true;
     int nextSendSeconds = 360; // Compteur pour le prochain envoi (en secondes)
 
     String serverUrl = "https://sae34.k8s.iut-larochelle.fr/api/captures"; 

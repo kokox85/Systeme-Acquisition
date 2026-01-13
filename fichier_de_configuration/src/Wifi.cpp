@@ -15,9 +15,11 @@ void TaskWifi(void *pvParameters)
   Serial.println("\n--- Connexion WiFi eduroam ---");
 
   // Réinitialiser WiFi complètement
-  WiFi.disconnect(true);
+  // Réinitialiser WiFi (ne pas effacer les credentials persistants)
+  WiFi.disconnect();
   delay(100);
   WiFi.mode(WIFI_AP_STA);
+  WiFi.setAutoReconnect(true);
   delay(500);
 
   // Configuration WPA2 Enterprise
@@ -138,7 +140,7 @@ void TaskWifi(void *pvParameters)
         lastReconnectAttempt = now;
         isReconnecting = true;
       
-        WiFi.begin(data.SSID);
+        WiFi.reconnect();
       }
       
       if (isReconnecting && (now - lastReconnectAttempt > 30000))

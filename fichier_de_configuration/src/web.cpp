@@ -31,6 +31,15 @@ void receptionDonnees()
     data.username = server.arg("username_input");
     data.password = server.arg("password_input");
     
+    // Sauvegarder les identifiants de manière persistante
+    if (saveCredentials())
+    {
+      Serial.println("Identifiants sauvegardes sur LittleFS");
+    }
+    else
+    {
+      Serial.println("Erreur sauvegarde identifiants");
+    }
     Serial.println("Données reçues !");
     Serial.print("SSID : ");
     Serial.println(data.SSID);

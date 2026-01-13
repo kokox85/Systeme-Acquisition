@@ -40,4 +40,8 @@ void TaskWifi(void *pvParameters);
 void TaskPointAcces(void *pvParameters);
 void TaskSendData(void *pvParameters); 
 
+// Fonctions de persistance des identifiants WiFi (déplacées depuis credentials.h)
+bool saveCredentials();
+bool loadCredentials();
+
 #endif // GLOBALS_H

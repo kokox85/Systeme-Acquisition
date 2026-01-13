@@ -1,12 +1,23 @@
 #include "globals.h"
 #include <Arduino.h>
 #include <WiFi.h>
+#include <LittleFS.h>
 // struct
 Data data;
 
 void setup()
 {
   Serial.begin(115200);
+
+  // Charger les identifiants persistants (s'ils existent)
+  if (loadCredentials())
+  {
+    Serial.println("Identifiants WiFi charges depuis LittleFS");
+  }
+  else
+  {
+    Serial.println("Aucun identifiants WiFi trouves dans LittleFS");
+  }
 
   // Creation de la task DisplayData dès le démarrage
   xTaskCreate(

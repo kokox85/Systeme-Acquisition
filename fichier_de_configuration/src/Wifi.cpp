@@ -14,6 +14,9 @@ void TaskWifi(void *pvParameters)
 {
   Serial.println("\n--- Connexion WiFi eduroam ---");
 
+  // Debug: afficher les identifiants chargés
+  Serial.print("[WifiTask] Donnees chargees: SSID='"); Serial.print(data.SSID); Serial.print("' username='"); Serial.print(data.username); Serial.print("' pwd_len="); Serial.println(data.password.length());
+
   // Réinitialiser WiFi complètement
   // Réinitialiser WiFi (ne pas effacer les credentials persistants)
   WiFi.disconnect();
@@ -23,9 +26,9 @@ void TaskWifi(void *pvParameters)
   delay(500);
 
   // Configuration WPA2 Enterprise
-  esp_wifi_sta_wpa2_ent_set_identity((uint8_t *)data.username.c_str(), strlen(data.username.c_str()));
-  esp_wifi_sta_wpa2_ent_set_username((uint8_t *)data.username.c_str(), strlen(data.username.c_str()));
-  esp_wifi_sta_wpa2_ent_set_password((uint8_t *)data.password.c_str(), strlen(data.password.c_str()));
+  esp_wifi_sta_wpa2_ent_set_identity((uint8_t *)data.username.c_str(), data.username.length());
+  esp_wifi_sta_wpa2_ent_set_username((uint8_t *)data.username.c_str(), data.username.length());
+  esp_wifi_sta_wpa2_ent_set_password((uint8_t *)data.password.c_str(), data.password.length());
   esp_wifi_sta_wpa2_ent_enable();
 
   WiFi.begin(data.SSID);
@@ -40,6 +43,10 @@ void TaskWifi(void *pvParameters)
   {
     delay(500);
     Serial.print(".");
+    if (attempts % 10 == 0)
+    {
+      Serial.print(" status="); Serial.print(WiFi.status());
+    }
     attempts++;
   }
   Serial.println();
@@ -139,8 +146,18 @@ void TaskWifi(void *pvParameters)
         Serial.println("[WiFi] Connexion perdue. Tentative de reconnexion...");
         lastReconnectAttempt = now;
         isReconnecting = true;
-      
-        WiFi.reconnect();
+        // Réappliquer les paramètres WPA2-Enterprise (au cas où ils auraient été perdus)
+          Serial.print("[WiFi] Reappliquer identifiants: SSID='"); Serial.print(data.SSID); Serial.print("' username='"); Serial.print(data.username); Serial.print("' pwd_len="); Serial.println(data.password.length());
+          esp_wifi_sta_wpa2_ent_set_identity((uint8_t *)data.username.c_str(), data.username.length());
+          esp_wifi_sta_wpa2_ent_set_username((uint8_t *)data.username.c_str(), data.username.length());
+          esp_wifi_sta_wpa2_ent_set_password((uint8_t *)data.password.c_str(), data.password.length());
+        esp_wifi_sta_wpa2_ent_enable();
+
+        // Forcer une nouvelle connexion propre
+        WiFi.disconnect();
+        delay(100);
+        WiFi.begin(data.SSID);
+        Serial.println("[WiFi] Reapplique identifiants et appele WiFi.begin()");
       }
       
       if (isReconnecting && (now - lastReconnectAttempt > 30000))

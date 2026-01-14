@@ -115,6 +115,22 @@ Analyse de la qualité de l'air (CO2 et COV). Ce capteur partage le bus I2C avec
 
 ---
 
+### 4.4 Dual Button
+Controle de l'alumage de l'écran OLED. Le bouton rouge permet d'allumer ou d'éteindre l'écran de l'ESP32 pour une utilisation plus durable.
+
+| Pin SGP30 | ESP32 | Fonction |
+| :--- | :--- | :--- |
+| **GND** | GND | Masse |
+| **VCC** | 3V3 | Alimentation |
+| **SIG2** | - | Bouton bleu |
+| **SIG1** | GPIO 5 | Bouton rouge |
+
+> *Note : Le bouton bleu n'a pas d'utilité, mais pourrais servir pour de futures améliorations.*
+
+![Schéma de branchement dual-button](./images/esp32-dual-button.png)
+
+---
+
 ## 5. Connectivité Wi-Fi (Eduroam)
 
 Ce projet est configuré pour se connecter au réseau sécurisé **Eduroam** (WPA2 Enterprise) et synchroniser l'heure via NTP.

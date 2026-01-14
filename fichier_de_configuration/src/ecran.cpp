@@ -7,6 +7,15 @@
 #define SDA_PIN 8
 #define SCL_PIN 9
 
+// Grove Dual Button - Pins (adaptez selon votre connexion Grove)
+#define BUTTON_PIN 5  // Bouton 1 pour allumer/éteindre l'écran
+
+// Variables pour la gestion du bouton
+bool screenOn = true;           // État de l'écran (allumé par défaut)
+bool lastButtonState = HIGH;    // État précédent du bouton (HIGH = non pressé avec pull-up)
+unsigned long lastDebounceTime = 0;
+const unsigned long debounceDelay = 50;  // Anti-rebond 50ms
+
 // objet
 SSD1306Wire display(0x3C, SDA_PIN, SCL_PIN);
 
@@ -86,6 +95,10 @@ void displayData()
 void TaskDisplayData(void *pvParameters)
 {
   data.displaytask = true;
+  
+  // Initialiser le bouton avec pull-up interne
+  pinMode(BUTTON_PIN, INPUT_PULLUP);
+  
   // initialiser l'écran
   Serial.println("\n--- OLED Display ---");
   if (display.init())
@@ -102,7 +115,48 @@ void TaskDisplayData(void *pvParameters)
   // boucle d'affichage
   for (;;)
   {
-    displayData();
-    vTaskDelay(pdMS_TO_TICKS(1000));
+    // Lecture du bouton avec anti-rebond
+    bool currentButtonState = digitalRead(BUTTON_PIN);
+    
+    // Anti-rebond: détecter un front descendant stable (HIGH -> LOW)
+    if (currentButtonState == LOW && lastButtonState == HIGH)
+    {
+      // Début d'un appui potentiel
+      lastDebounceTime = millis();
+    }
+    else if (currentButtonState == LOW && lastButtonState == LOW)
+    {
+      // Bouton maintenu enfoncé, vérifier si le délai est écoulé
+      if ((millis() - lastDebounceTime) > debounceDelay)
+      {
+        // Appui confirmé stable, basculer l'écran
+        screenOn = !screenOn;
+        
+        if (screenOn)
+        {
+          display.displayOn();
+        }
+        else
+        {
+          display.displayOff();
+        }
+        
+        // Attendre le relâchement du bouton pour éviter de basculer plusieurs fois
+        while (digitalRead(BUTTON_PIN) == LOW)
+        {
+          vTaskDelay(pdMS_TO_TICKS(10));
+        }
+      }
+    }
+    
+    lastButtonState = currentButtonState;
+    
+    // Mettre à jour l'affichage seulement si l'écran est allumé
+    if (screenOn)
+    {
+      displayData();
+    }
+    
+    vTaskDelay(pdMS_TO_TICKS(100));  // Réduire le délai pour meilleure réactivité du bouton
   }
 }
